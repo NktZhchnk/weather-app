@@ -1,4 +1,3 @@
-// src/services/weatherService.ts
 import axios from 'axios';
 import type { CurrentWeatherData, ForecastResponse, CitySuggestion } from '../types/weather';
 
@@ -13,10 +12,8 @@ const apiClient = axios.create({
 });
 
 export const weatherService = {
-  // Новий метод для визначення локації користувача за IP (п. 10 ТЗ)
   async getCityByIP(): Promise<{ name: string; lat: number; lon: number } | null> {
     try {
-      // Використовуємо безкоштовне апі без ключів реєстрації
       const response = await axios.get('https://ipapi.co/json/');
       if (response.data && response.data.city && response.data.latitude && response.data.longitude) {
         return {
