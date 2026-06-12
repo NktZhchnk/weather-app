@@ -10,12 +10,7 @@ const activeTab = ref<Tab>("main");
 
 interface WeatherBlock {
   id: string;
-  city: {
-    name: string;
-    lat: number;
-    lon: number;
-    country: string;
-  } | null;
+  city: FavoriteCity | null;
 }
 
 const currentLang = ref<"uk" | "en">("uk");
@@ -73,7 +68,7 @@ const updateBlockCity = (
 ) => {
   const block = mainBlocks.value.find((b) => b.id === blockId);
   if (block) {
-    block.city = cityData;
+    block.city = cityData ? { id: crypto.randomUUID(), ...cityData } : null;
     saveMainBlocks();
   }
 };
@@ -93,6 +88,7 @@ onMounted(async () => {
     const ipLocation = await weatherService.getCityByIP();
     if (ipLocation && mainBlocks.value.length > 0) {
       mainBlocks.value[0].city = {
+        id: crypto.randomUUID(),
         name: ipLocation.name,
         lat: ipLocation.lat,
         lon: ipLocation.lon,
