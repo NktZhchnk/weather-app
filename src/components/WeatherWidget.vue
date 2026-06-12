@@ -13,8 +13,8 @@ const props = defineProps<{
   blockId: string;
   canDelete: boolean;
   favoritesList: FavoriteCity[];
-  preselectedCity?: FavoriteCity | null; // Місто, якщо блок вбудований у вкладку Обране або збережений на Головній
-  isFavoritesTab?: boolean; // Чи ми на вкладці обраного
+  preselectedCity?: FavoriteCity | null;
+  isFavoritesTab?: boolean;
   lang: "uk" | "en";
 }>();
 
@@ -68,7 +68,6 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-// Ініціалізуємо інпут назвою міста, якщо воно вже було обране раніше
 const searchQuery = ref(
   props.preselectedCity
     ? `${props.preselectedCity.name}, ${props.preselectedCity.country}`
@@ -83,50 +82,40 @@ const forecastList = ref<ForecastItem[]>([]);
 const isLoading = ref(false);
 const errorMsg = ref("");
 
-// Режим відображення графіка: 'day' (доба) або 'week' (тиждень) (п. 9 ТЗ)
 const chartMode = ref<"day" | "week">("day");
 
-// Обчислювальний масив для графіка (п. 9 ТЗ)
 const filteredChartData = computed(() => {
   if (chartMode.value === "day") {
-    // Для дня залишаємо як було: перші 8 точок (24 години)
     return forecastList.value.slice(0, 8);
   } else {
-    // ДЛЯ НА 5 ДНІВ: Рахуємо середню температуру за кожен день
     const groups: {
       [key: string]: { temps: number[]; dt: number; items: any[] };
     } = {};
 
     forecastList.value.forEach((item) => {
-      // Отримуємо дату у форматі YYYY-MM-DD, щоб групувати точки за днями
       const dateStr = new Date(item.dt * 1000).toISOString().split("T")[0];
 
       if (!groups[dateStr]) {
         groups[dateStr] = {
           temps: [],
-          dt: item.dt, // Зберігаємо timestamp для підпису осі X
+          dt: item.dt,
           items: [],
         };
       }
-      // Збираємо всі температури за цей конкретний день
       groups[dateStr].temps.push(item.main.temp);
       groups[dateStr].items.push(item);
     });
 
-    // Перетворюємо згрупований об'єкт назад у масив для графіка
     return Object.keys(groups).map((dateStr) => {
       const dayData = groups[dateStr];
-      // Рахуємо середнє арифметичне значення температури за день
       const sum = dayData.temps.reduce((acc, t) => acc + t, 0);
       const avgTemp = sum / dayData.temps.length;
 
-      // Повертаємо об'єкт у форматі, схожому на OpenWeather, щоб графік не зламався
       return {
         dt: dayData.dt,
         main: {
-          temp: avgTemp, // Наша середня температура за день
+          temp: avgTemp,
         },
-        // Беремо іконку та опис з середини дня (наприклад, з обідньої точки), щоб графік мав красиві прев'ю
         weather: dayData.items[Math.floor(dayData.items.length / 2)]
           ?.weather || [{ description: "", icon: "" }],
       };
@@ -134,7 +123,6 @@ const filteredChartData = computed(() => {
   }
 });
 
-// Перевірка: чи є це конкретне вибране місто в обраному загалом
 const isCurrentlyFavorite = computed(() => {
   if (!selectedCity.value) return false;
   return props.favoritesList.some(
@@ -145,7 +133,6 @@ const isCurrentlyFavorite = computed(() => {
 
 let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 
-// Перезавантажуємо дані при зміні мови в шапці (п. 12 ТЗ)
 watch(
   () => props.lang,
   () => {
@@ -173,13 +160,11 @@ watch(searchQuery, (newQuery) => {
   }, 400);
 });
 
-// Залишаємо ТІЛЬКИ ОДИН екземпляр методів з правильним emit
 const selectCity = async (city: CitySuggestion) => {
   selectedCity.value = city;
   searchQuery.value = `${city.name}, ${city.country}`;
   suggestions.value = [];
 
-  // Емітимо дані міста в App.vue, щоб вони не зникли при зміні вкладок
   emit("update-city", {
     name: city.name,
     lat: city.lat,
@@ -196,7 +181,6 @@ const resetSearch = () => {
   currentWeather.value = null;
   forecastList.value = [];
 
-  // Повідомляємо App.vue, що блок знову порожній
   emit("update-city", null);
 };
 
@@ -227,7 +211,6 @@ const fetchWeatherData = async () => {
   }
 };
 
-// Обробка кліку на зірочку
 const handleFavoriteClick = () => {
   if (!selectedCity.value || !currentWeather.value) return;
 
@@ -242,7 +225,6 @@ const handleFavoriteClick = () => {
   });
 };
 
-// Якщо місто передане заздалегідь, одразу робимо запит при монтуванні (працює для обох вкладок)
 onMounted(() => {
   if (props.preselectedCity) {
     fetchWeatherData();
@@ -351,7 +333,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Секція графіка з перемикачем День / Тиждень (п. 9 ТЗ) -->
       <div class="widget-chart-section">
         <div class="chart-header">
           <h3>{{ t.chartTitle }}</h3>
@@ -381,7 +362,6 @@ onMounted(() => {
   </div>
 </template>
 
-<!-- Стили (style scoped) остаются без изменений как в твоем исходном коде -->
 
 <style scoped>
 .weather-widget {
@@ -598,7 +578,7 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   margin-bottom: 4px;
-  padding-right: 24px; /* Залишаємо місце, щоб назва міста на мобілці не наповзала на хрестик видалення */
+  padding-right: 24px;
 }
 
 .fav-btn {
@@ -618,7 +598,7 @@ onMounted(() => {
 .fav-btn.active {
   color: #f59e0b;
 }
-/* Стилі для заголовка та табів графіка */
+
 .chart-header {
   display: flex;
   justify-content: space-between;
@@ -656,18 +636,18 @@ onMounted(() => {
   background: var(--accent-color);
   color: white;
 }
-/* --- МЕДІАЗАПИТ ДЛЯ МОБІЛЬНИХ ПРИСТРОЇВ --- */
+
 @media (max-width: 670px) {
   .weather-widget {
-    padding: 16px; /* Зменшуємо внутрішні падінги віджета */
+    padding: 16px;
   }
 
   .search-container {
-    max-width: 100%; /* Пошук займає всю ширину */
+    max-width: 100%;
   }
 
   .card-main {
-    grid-template-columns: 1fr; /* Перебудовуємо інформацію в один стовпчик */
+    grid-template-columns: 1fr;
     gap: 16px;
   }
   .search-input {
@@ -678,11 +658,11 @@ onMounted(() => {
     right: 30px;
   }
   .main-info h2 {
-    font-size: 1.6rem; /* Трохи менший шрифт для назви міста */
+    font-size: 1.6rem;
   }
 
   .temperature {
-    font-size: 2.8rem; /* Зменшуємо розмір цифр температури */
+    font-size: 2.8rem;
   }
 
   .weather-icon {
@@ -699,7 +679,6 @@ onMounted(() => {
     font-size: 1rem;
   }
 
-  /* Адаптація кнопок графіка для телефонів */
   .chart-header {
     flex-direction: column;
     align-items: flex-start;

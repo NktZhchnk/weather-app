@@ -1,4 +1,3 @@
-<!-- src/components/Modal.vue -->
 <script setup lang="ts">
 defineProps<{
   isOpen: boolean;
@@ -12,7 +11,6 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <!-- Телепортуємо модалку на рівень body, щоб уникнути проблем із z-index батьківських елементів -->
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="isOpen" class="modal-overlay" @click.self="emit('close')">
@@ -23,7 +21,6 @@ const emit = defineEmits<{
           </header>
 
           <div class="modal-body">
-            <!-- Слот для кастомного тексту -->
             <slot>Ви впевнені, що хочете виконати цю дію?</slot>
           </div>
 
@@ -98,7 +95,6 @@ const emit = defineEmits<{
   gap: 12px;
 }
 
-/* Базові стилі для кнопок модалки */
 .btn {
   padding: 8px 16px;
   border-radius: 6px;
@@ -128,7 +124,6 @@ const emit = defineEmits<{
   background: #dc2626;
 }
 
-/* Анімація появи (Vue Transition) */
 .fade-enter-active, .fade-leave-active {
   transition: opacity 0.25s ease;
 }

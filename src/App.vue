@@ -1,4 +1,3 @@
-<!-- src/App.vue -->
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import WeatherWidget from "./components/WeatherWidget.vue";
@@ -6,11 +5,9 @@ import Modal from "./components/Modal.vue";
 import type { FavoriteCity } from "./types/weather";
 import { weatherService } from "./servicese/weatherService";
 
-// Типи вкладок
 type Tab = "main" | "favorites";
 const activeTab = ref<Tab>("main");
 
-// Стан для блоків на Головній сторінці
 interface WeatherBlock {
   id: string;
   city: {
@@ -21,14 +18,12 @@ interface WeatherBlock {
   } | null;
 }
 
-// Стан мови інтерфейсу (п. 12 ТЗ)
 const currentLang = ref<"uk" | "en">("uk");
 
 const toggleLang = () => {
   currentLang.value = currentLang.value === "uk" ? "en" : "uk";
 };
 
-// Словник із перекладами для всіх елементів App.vue (п. 12 ТЗ)
 const t = computed(() => {
   return {
     uk: {
@@ -62,12 +57,10 @@ const t = computed(() => {
   }[currentLang.value];
 });
 
-// Ініціалізуємо перший блок із порожнім містом
 const mainBlocks = ref<WeatherBlock[]>([
   { id: crypto.randomUUID(), city: null },
 ]);
 
-// Функція додавання нового блоку
 const addMainBlock = () => {
   if (mainBlocks.value.length < 5) {
     mainBlocks.value.push({ id: crypto.randomUUID(), city: null });
@@ -85,7 +78,6 @@ const updateBlockCity = (
   }
 };
 
-// Стан для Обраних міст
 const favorites = ref<FavoriteCity[]>([]);
 
 onMounted(async () => {
@@ -119,7 +111,6 @@ const saveFavorites = () => {
   localStorage.setItem("weather_favorites", JSON.stringify(favorites.value));
 };
 
-// Стан для модалки ліміту обраного
 const isLimitModalOpen = ref(false);
 const firstFavoriteCityName = ref("");
 const pendingCityToAddToFavorite = ref<{
@@ -129,7 +120,6 @@ const pendingCityToAddToFavorite = ref<{
   country: string;
 } | null>(null);
 
-// Додавання/Видалення з обраного
 const toggleFavorite = (cityData: {
   name: string;
   lat: number;
@@ -171,7 +161,6 @@ const confirmReplaceFavorite = () => {
   pendingCityToAddToFavorite.value = null;
 };
 
-// Логіка видалення блоків на головній
 const isDeleteModalOpen = ref(false);
 const blockIdToDelete = ref<string | null>(null);
 
@@ -190,7 +179,6 @@ const confirmDeleteBlock = () => {
   isDeleteModalOpen.value = false;
 };
 
-// Тема
 const isDarkMode = ref(false);
 const toggleTheme = () => {
   isDarkMode.value = !isDarkMode.value;
@@ -203,7 +191,6 @@ const toggleTheme = () => {
     <header class="header">
       <h1>Weather App</h1>
       <div class="header-actions">
-        <!-- Навігація між вкладками (Локалізовано) -->
         <nav class="tabs-nav">
           <button
             :class="{ active: activeTab === 'main' }"
@@ -219,19 +206,16 @@ const toggleTheme = () => {
           </button>
         </nav>
 
-        <!-- Кнопка зміни теми (Локалізовано) -->
         <button class="theme-toggle" @click="toggleTheme">
           {{ isDarkMode ? t.themeLight : t.themeDark }}
         </button>
 
-        <!-- Кнопка зміни мови зі стилями -->
         <button @click="toggleLang" class="lang-btn">
           {{ currentLang === "uk" ? "EN" : "UK" }}
         </button>
       </div>
     </header>
 
-    <!-- ВКЛАДКА 1: ГОЛОВНА СТОРІНКА -->
     <main v-if="activeTab === 'main'" class="widgets-grid">
       <div v-for="block in mainBlocks" :key="block.id">
         <WeatherWidget
@@ -255,7 +239,6 @@ const toggleTheme = () => {
       </button>
     </main>
 
-    <!-- ВКЛАДКА 2: ОБРАНЕ -->
     <main v-else class="widgets-grid">
       <div v-if="favorites.length === 0" class="empty-favorites">
         <p>{{ t.emptyFavorites }}</p>
@@ -274,7 +257,6 @@ const toggleTheme = () => {
       </div>
     </main>
 
-    <!-- МОДАЛКА 1: ПІДТВЕРДЖЕННЯ ВИДАЛЕННЯ БЛОКУ -->
     <Modal
       :is-open="isDeleteModalOpen"
       :title="t.modalDeleteTitle"
@@ -284,7 +266,6 @@ const toggleTheme = () => {
       <p>{{ t.modalDeleteText }}</p>
     </Modal>
 
-    <!-- МОДАЛКА 2: КРИТЕРІЙ ТЗ ПРО ПЕРЕВИЩЕННЯ ЛІМІТУ ОБРАНОГО -->
     <Modal
       :is-open="isLimitModalOpen"
       :title="t.modalLimitTitle"
@@ -389,7 +370,6 @@ const toggleTheme = () => {
   border-color: var(--accent-color);
 }
 
-/* СТИЛІ ДЛЯ КНОПКИ МОВИ (ЕН / УК) */
 .lang-btn {
   padding: 8px 16px;
   cursor: pointer;
@@ -416,7 +396,6 @@ const toggleTheme = () => {
   color: var(--text-muted);
 }
 
-/* --- МЕДІАЗАПИТИ ДЛЯ МОБІЛЬНИХ СТОРІНОК --- */
 @media (max-width: 640px) {
   .header {
     display: flex;
@@ -433,7 +412,7 @@ const toggleTheme = () => {
     width: 100%;
     justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap; /* Захист від випадання кнопок на маленьких екранах */
+    flex-wrap: wrap;
   }
 
   .tabs-nav button {

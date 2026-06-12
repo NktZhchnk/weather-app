@@ -1,6 +1,3 @@
-// src/types/weather.ts
-
-// Тип для іконки та опису погоди
 export interface WeatherCondition {
   id: number;
   main: string;
@@ -8,7 +5,6 @@ export interface WeatherCondition {
   icon: string;
 }
 
-// Поточна погода (основний об'єкт)
 export interface CurrentWeatherData {
   name: string;
   weather: WeatherCondition[];
@@ -32,7 +28,6 @@ export interface CitySuggestion {
   country: string;
   state?: string;
 }
-// Точка прогнозу в масиві на 5 днів / 3 години
 export interface ForecastItem {
   dt: number;
   main: {
@@ -50,7 +45,6 @@ export interface ForecastItem {
   dt_txt: string;
 }
 
-// Повна відповідь від Forecast API
 export interface ForecastResponse {
   list: ForecastItem[];
   city: {
@@ -59,11 +53,10 @@ export interface ForecastResponse {
   };
 }
 
-// src/types/weather.ts
 export interface FavoriteCity {
-  id: string; // унікальний id для рендерингу
-  name: string; // назва міста
-  lat: number; // координати для запитів погоди
+  id: string;
+  name: string;
+  lat: number;
   lon: number;
   country: string;
 }

@@ -1,4 +1,3 @@
-<!-- src/components/WeatherChart.vue -->
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { Chart, registerables } from "chart.js";
@@ -6,8 +5,8 @@ import { Chart, registerables } from "chart.js";
 Chart.register(...registerables);
 
 const props = defineProps<{
-  forecastData: any[]; // Отримує вже відфільтровані дані від батька
-  mode: "day" | "week"; // Знаємо, який режим зараз активний
+  forecastData: any[];
+  mode: "day" | "week";
 }>();
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -20,22 +19,19 @@ const renderChart = () => {
     chartInstance.destroy();
   }
 
-  // Форматуємо підписи для осі X залежно від режиму
   const labels = props.forecastData.map((item) => {
     const date = new Date(item.dt * 1000);
     if (props.mode === "day") {
-      // Для дня показуємо тільки час: "15:00"
       return date.toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
       });
     } else {
-      // ДЛЯ 5 ДНІВ: Показуємо повний день тижня та дату, наприклад: "Понеділок, 15.06"
-      const dayOfWeek = date.toLocaleDateString([], { weekday: "short" }); // "Пн", "Вв"
+      const dayOfWeek = date.toLocaleDateString([], { weekday: "short" });
       const dayOfMonth = date.toLocaleDateString([], {
         day: "2-digit",
         month: "2-digit",
-      }); // "15.06"
+      });
       return `${dayOfWeek}, ${dayOfMonth}`;
     }
   });
@@ -57,7 +53,7 @@ const renderChart = () => {
           borderWidth: 2,
           fill: true,
           tension: 0.3,
-          pointRadius: props.mode === "day" ? 4 : 2, // Трішки зменшуємо точки для тижня, бо їх буде більше
+          pointRadius: props.mode === "day" ? 4 : 2,
           pointBackgroundColor: "#3b82f6",
         },
       ],
@@ -77,7 +73,7 @@ const renderChart = () => {
           grid: { display: false },
           ticks: {
             color: "#888",
-            maxRotation: 45, // Нахиляємо підписи на мобілках, щоб не налізали один на одного
+            maxRotation: 45,
             minRotation: 0,
           },
         },
@@ -86,7 +82,6 @@ const renderChart = () => {
   });
 };
 
-// Перемальовуємо при зміні даних або режиму (день/тиждень)
 watch(
   [() => props.forecastData, () => props.mode],
   () => {
